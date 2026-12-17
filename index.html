@@ -1,0 +1,998 @@
+html
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health & Activity Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Smooth theme & modal transitions */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+
+  <!-- Main Container -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- 1. Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Health &amp; Activity Tracker</h1>
+        </div>
+        <p class="mt-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          Offline ready &middot; Saved locally in your browser
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <!-- Light/Dark Theme Toggle -->
+        <button id="themeToggle" type="button" title="Toggle Light/Dark theme"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-sm">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <!-- Manage Options Button -->
+        <button id="openManageBtn" type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          Manage Options
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. Quick Add Entry (Horizontal Row) -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Quick Add Entry</h2>
+        <span class="text-xs text-slate-400 dark:text-slate-500">Auto-timestamps on save</span>
+      </div>
+
+      <form id="quickAddForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <!-- Type -->
+        <div class="lg:col-span-3">
+          <label for="entryType" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Type</label>
+          <select id="entryType" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"></select>
+        </div>
+
+        <!-- Value -->
+        <div class="lg:col-span-2">
+          <label for="entryValue" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Value</label>
+          <input id="entryValue" type="number" step="any" min="0" placeholder="100" required
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition" />
+        </div>
+
+        <!-- Unit -->
+        <div class="lg:col-span-2">
+          <label for="entryUnit" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Unit</label>
+          <select id="entryUnit" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"></select>
+        </div>
+
+        <!-- Tag -->
+        <div class="lg:col-span-3">
+          <label for="entryTag" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tag</label>
+          <select id="entryTag" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"></select>
+        </div>
+
+        <!-- Add Button -->
+        <div class="lg:col-span-2">
+          <button type="submit"
+            class="w-full px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-1.5">
+            <span>+ Add</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Inline custom option creator bar (hidden unless "+ Add new..." is chosen) -->
+      <div id="inlineCustomBar" class="hidden mt-3 p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 flex flex-col sm:flex-row sm:items-center gap-2 fade-in">
+        <span id="inlineCustomLabel" class="text-xs font-semibold text-blue-700 dark:text-blue-300 whitespace-nowrap">New custom option:</span>
+        <input id="inlineCustomInput" type="text" placeholder="Type name..."
+          class="flex-1 px-3 py-1.5 rounded-lg border border-blue-300 dark:border-blue-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div class="flex items-center gap-2">
+          <button id="inlineCustomSave" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">Save</button>
+          <button id="inlineCustomCancel" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 text-xs font-medium transition">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Search, Filters & Dynamic Stats -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-5">
+      <!-- Active Dimension Banner & Filter Bar -->
+      <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+        <!-- Prominent Type Selector -->
+        <div class="flex items-center gap-2 shrink-0">
+          <label for="filterType" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">Type:</label>
+          <select id="filterType" aria-label="Filter by Type"
+            class="px-3.5 py-2.5 rounded-xl border-2 border-blue-500/40 dark:border-blue-500/50 bg-blue-50/70 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition min-w-[130px]"></select>
+        </div>
+
+        <!-- Search input -->
+        <div class="relative flex-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search value, unit, tag, or date..."
+            class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition" />
+        </div>
+
+        <!-- Date, Tag & Dimension Filters -->
+        <div class="grid grid-cols-3 gap-2 shrink-0">
+          <select id="filterDate" aria-label="Date Range"
+            class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+            <option value="all">All Time</option>
+            <option value="today">Today</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+          </select>
+
+          <select id="filterTag" aria-label="Filter by Tag"
+            class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"></select>
+
+          <select id="filterDimension" aria-label="Select Dimension"
+            class="px-3 py-2.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+            <option value="avg">Average (Avg)</option>
+            <option value="sum">Sum</option>
+            <option value="max">Maximum (Max)</option>
+            <option value="min">Minimum (Min)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active Dimension Badge -->
+      <div class="flex items-center justify-between">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          Showing: <strong id="activeDimensionBadge" class="text-slate-900 dark:text-white">--</strong>
+        </div>
+        <span id="activeUnitNote" class="text-[11px] text-slate-400 dark:text-slate-500"></span>
+      </div>
+
+      <!-- Single Chosen Dimension Stat Card -->
+      <div class="max-w-md mx-auto">
+        <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center">
+          <div id="statLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Average</div>
+          <div id="statValue" class="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">--</div>
+          <div id="statNote" class="mt-1.5 text-xs text-slate-400 dark:text-slate-500 min-h-[16px]"></div>
+        </div>
+      </div>
+
+      <p id="statsHint" class="text-xs text-slate-500 dark:text-slate-400 text-center hidden"></p>
+    </section>
+
+    <!-- 4. Recorded Log Table -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recorded Log &middot; <span id="tableDimensionLabel" class="text-slate-700 dark:text-slate-200">--</span></h2>
+        <span id="entriesCount" class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">0 entries found</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40">
+              <th class="px-4 sm:px-5 py-3">Value</th>
+              <th class="px-4 sm:px-5 py-3">Unit</th>
+              <th class="px-4 sm:px-5 py-3">Tag</th>
+              <th class="px-4 sm:px-5 py-3">Date &amp; Time</th>
+              <th class="px-4 sm:px-5 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty state -->
+      <div id="emptyState" class="hidden py-12 px-4 text-center">
+        <p class="text-sm font-medium text-slate-600 dark:text-slate-300">No matching entries found</p>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Try adjusting your search or filters, or add a new entry above.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 5. Manage Options Modal -->
+  <div id="manageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Manage Options</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Add or remove Types, Units, and Tags stored locally.</p>
+        </div>
+        <button id="closeManageBtn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 md:grid-cols-3 gap-5 max-h-[70vh] overflow-y-auto">
+        <!-- Types Column -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Types</h4>
+          <div class="flex gap-1.5">
+            <input id="newManageType" type="text" placeholder="Add type..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button data-manage-add="types" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+</button>
+          </div>
+          <ul id="manageTypesList" class="space-y-1.5"></ul>
+        </div>
+
+        <!-- Units Column -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Units</h4>
+          <div class="flex gap-1.5">
+            <input id="newManageUnit" type="text" placeholder="Add unit..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button data-manage-add="units" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+</button>
+          </div>
+          <ul id="manageUnitsList" class="space-y-1.5"></ul>
+        </div>
+
+        <!-- Tags Column -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tags</h4>
+          <div class="flex gap-1.5">
+            <input id="newManageTag" type="text" placeholder="Add tag..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button data-manage-add="tags" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+</button>
+          </div>
+          <ul id="manageTagsList" class="space-y-1.5"></ul>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex justify-end">
+        <button id="doneManageBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Entry Modal -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">Edit Entry</h3>
+        <button id="closeEditBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="editForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="editId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editType" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Type</label>
+            <select id="editType" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+          </div>
+          <div>
+            <label for="editValue" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Value</label>
+            <input id="editValue" type="number" step="any" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editUnit" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Unit</label>
+            <select id="editUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+          </div>
+          <div>
+            <label for="editTag" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tag</label>
+            <select id="editTag" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+          </div>
+        </div>
+        <div>
+          <label for="editTimestamp" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Date &amp; Time</label>
+          <input id="editTimestamp" type="datetime-local" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="cancelEditBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Undo / Status) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg fade-in">
+    <span id="toastMsg">Saved</span>
+    <button id="toastUndoBtn" type="button" class="hidden font-bold underline text-blue-300 dark:text-blue-600 hover:opacity-80">Undo</button>
+  </div>
+
+  <script>
+    // --- Constants & Storage Keys ---
+    const STORAGE_KEYS = {
+      entries: 'hat_entries_v1',
+      options: 'hat_options_v1',
+      theme: 'hat_theme_v1'
+    };
+
+    const ADD_NEW_VALUE = '__ADD_NEW__';
+
+    const DEFAULT_OPTIONS = {
+      types: ['Heartbeat', 'Run', 'Walk'],
+      units: ['bpm', 'km', 'metres'],
+      tags: ['Morning', 'Evening', 'Night', 'Resting', 'Gym'],
+      // Remember default unit per type for smart switching
+      typeDefaultUnit: {
+        Heartbeat: 'bpm',
+        Run: 'km',
+        Walk: 'km'
+      }
+    };
+
+    // Sample entries only inserted when localStorage is completely empty
+    function buildSampleEntries() {
+      const now = Date.now();
+      const hour = 3600 * 1000;
+      return [
+        { id: cryptoId(), type: 'Walk', value: 2.0, unit: 'km', tag: 'Morning', timestamp: new Date(now - 2 * hour).toISOString() },
+        { id: cryptoId(), type: 'Run', value: 500, unit: 'metres', tag: 'Evening', timestamp: new Date(now - 14 * hour).toISOString() },
+        { id: cryptoId(), type: 'Heartbeat', value: 100, unit: 'bpm', tag: 'Night', timestamp: new Date(now - 26 * hour).toISOString() },
+        { id: cryptoId(), type: 'Heartbeat', value: 72, unit: 'bpm', tag: 'Resting', timestamp: new Date(now - 29 * hour).toISOString() },
+        { id: cryptoId(), type: 'Heartbeat', value: 112, unit: 'bpm', tag: 'Gym', timestamp: new Date(now - 34 * hour).toISOString() },
+        { id: cryptoId(), type: 'Heartbeat', value: 64, unit: 'bpm', tag: 'Morning', timestamp: new Date(now - 46 * hour).toISOString() },
+      ];
+    }
+
+    function cryptoId() {
+      return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
+    // --- State ---
+    let options = loadOptions();
+    let entries = loadEntries();
+    let activeInlineKind = null; // 'type' | 'unit' | 'tag'
+    let lastDeletedEntry = null;
+    let toastTimer = null;
+
+    // --- Load / Save Helpers ---
+    function loadOptions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.options);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : [...DEFAULT_OPTIONS.types],
+            units: Array.isArray(parsed.units) && parsed.units.length ? parsed.units : [...DEFAULT_OPTIONS.units],
+            tags: Array.isArray(parsed.tags) && parsed.tags.length ? parsed.tags : [...DEFAULT_OPTIONS.tags],
+            typeDefaultUnit: parsed.typeDefaultUnit || { ...DEFAULT_OPTIONS.typeDefaultUnit }
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_OPTIONS));
+    }
+
+    function saveOptions() {
+      localStorage.setItem(STORAGE_KEYS.options, JSON.stringify(options));
+    }
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.entries);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        }
+      } catch (e) {}
+      const samples = buildSampleEntries();
+      localStorage.setItem(STORAGE_KEYS.entries, JSON.stringify(samples));
+      return samples;
+    }
+
+    function saveEntries() {
+      localStorage.setItem(STORAGE_KEYS.entries, JSON.stringify(entries));
+    }
+
+    // --- Theme ---
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.theme);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
+    });
+
+    // --- Toast Helper ---
+    function showToast(message, showUndo = false) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toastMsg');
+      const undoBtn = document.getElementById('toastUndoBtn');
+
+      msg.textContent = message;
+      undoBtn.classList.toggle('hidden', !showUndo);
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, showUndo ? 5000 : 2500);
+    }
+
+    document.getElementById('toastUndoBtn').addEventListener('click', () => {
+      if (lastDeletedEntry) {
+        entries.unshift(lastDeletedEntry);
+        lastDeletedEntry = null;
+        saveEntries();
+        renderAll();
+        showToast('Entry restored');
+      }
+    });
+
+    // --- Populate Dropdowns ---
+    function fillSelect(selectEl, items, { includeAll = false, allLabel = 'All', includeAddNew = false, addLabel = '+ Add new...', selected = null } = {}) {
+      const prev = selected !== null ? selected : selectEl.value;
+      selectEl.innerHTML = '';
+
+      if (includeAll) {
+        const opt = document.createElement('option');
+        opt.value = '__ALL__';
+        opt.textContent = allLabel;
+        selectEl.appendChild(opt);
+      }
+
+      items.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item;
+        opt.textContent = item;
+        selectEl.appendChild(opt);
+      });
+
+      if (includeAddNew) {
+        const opt = document.createElement('option');
+        opt.value = ADD_NEW_VALUE;
+        opt.textContent = addLabel;
+        selectEl.appendChild(opt);
+      }
+
+      // Restore selection if still valid
+      const exists = Array.from(selectEl.options).some(o => o.value === prev);
+      if (exists) {
+        selectEl.value = prev;
+      } else if (includeAll) {
+        selectEl.value = '__ALL__';
+      } else if (items.length) {
+        selectEl.value = items[0];
+      }
+    }
+
+    function applySmartUnitForType(typeName, unitSelectEl) {
+      const preferred = options.typeDefaultUnit[typeName];
+      if (preferred && options.units.includes(preferred)) {
+        unitSelectEl.value = preferred;
+        return;
+      }
+      if (typeName.toLowerCase() === 'heartbeat' && options.units.includes('bpm')) {
+        unitSelectEl.value = 'bpm';
+      } else if (['run', 'walk'].includes(typeName.toLowerCase()) && options.units.includes('km')) {
+        unitSelectEl.value = 'km';
+      }
+    }
+
+    function renderDropdowns() {
+      const entryType = document.getElementById('entryType');
+      const entryUnit = document.getElementById('entryUnit');
+      const entryTag = document.getElementById('entryTag');
+      const filterType = document.getElementById('filterType');
+      const filterTag = document.getElementById('filterTag');
+
+      fillSelect(entryType, options.types, { includeAddNew: true, addLabel: '+ Add new type...' });
+      fillSelect(entryUnit, options.units, { includeAddNew: true, addLabel: '+ Add new unit...' });
+      fillSelect(entryTag, options.tags, { includeAddNew: true, addLabel: '+ Add new tag...' });
+
+      // Default Dimension filter to the most recently logged entry's type (or first available) — no "All Types" view
+      const defaultDimension = filterType.value && options.types.includes(filterType.value)
+        ? filterType.value
+        : (entries.length && options.types.includes(entries[0].type) ? entries[0].type : options.types[0]);
+
+      fillSelect(filterType, options.types, { includeAll: false, selected: defaultDimension });
+      fillSelect(filterTag, options.tags, { includeAll: true, allLabel: 'All Tags' });
+
+      // Ensure unit matches selected type on initial render
+      if (!entryUnit.dataset.userTouched) {
+        applySmartUnitForType(entryType.value, entryUnit);
+      }
+    }
+
+    // --- Inline "+ Add new..." Handlers ---
+    const inlineBar = document.getElementById('inlineCustomBar');
+    const inlineLabel = document.getElementById('inlineCustomLabel');
+    const inlineInput = document.getElementById('inlineCustomInput');
+
+    function openInlineAdd(kind) {
+      activeInlineKind = kind;
+      const labels = { type: 'New Type:', unit: 'New Unit:', tag: 'New Tag:' };
+      const placeholders = { type: 'e.g., Water, Sleep, Weight', unit: 'e.g., ml, hrs, kg', tag: 'e.g., Post-Lunch, Stress' };
+      inlineLabel.textContent = labels[kind];
+      inlineInput.placeholder = placeholders[kind];
+      inlineInput.value = '';
+      inlineBar.classList.remove('hidden');
+      inlineInput.focus();
+    }
+
+    function closeInlineAdd(resetSelect = true) {
+      if (resetSelect && activeInlineKind) {
+        if (activeInlineKind === 'type') document.getElementById('entryType').value = options.types[0];
+        if (activeInlineKind === 'unit') applySmartUnitForType(document.getElementById('entryType').value, document.getElementById('entryUnit'));
+        if (activeInlineKind === 'tag') document.getElementById('entryTag').value = options.tags[0];
+      }
+      activeInlineKind = null;
+      inlineBar.classList.add('hidden');
+    }
+
+    function saveInlineCustom() {
+      const val = inlineInput.value.trim();
+      if (!val || !activeInlineKind) return;
+
+      if (activeInlineKind === 'type') {
+        if (!options.types.includes(val)) options.types.push(val);
+        saveOptions();
+        renderDropdowns();
+        document.getElementById('entryType').value = val;
+      } else if (activeInlineKind === 'unit') {
+        if (!options.units.includes(val)) options.units.push(val);
+        const currentType = document.getElementById('entryType').value;
+        if (currentType && currentType !== ADD_NEW_VALUE) {
+          options.typeDefaultUnit[currentType] = val;
+        }
+        saveOptions();
+        renderDropdowns();
+        document.getElementById('entryUnit').value = val;
+      } else if (activeInlineKind === 'tag') {
+        if (!options.tags.includes(val)) options.tags.push(val);
+        saveOptions();
+        renderDropdowns();
+        document.getElementById('entryTag').value = val;
+      }
+
+      showToast(`Added "${val}"`);
+      closeInlineAdd(false);
+    }
+
+    document.getElementById('inlineCustomSave').addEventListener('click', saveInlineCustom);
+    document.getElementById('inlineCustomCancel').addEventListener('click', () => closeInlineAdd(true));
+    inlineInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); saveInlineCustom(); }
+      if (e.key === 'Escape') closeInlineAdd(true);
+    });
+
+    document.getElementById('entryType').addEventListener('change', (e) => {
+      if (e.target.value === ADD_NEW_VALUE) {
+        openInlineAdd('type');
+      } else {
+        applySmartUnitForType(e.target.value, document.getElementById('entryUnit'));
+      }
+    });
+
+    document.getElementById('entryUnit').addEventListener('change', (e) => {
+      if (e.target.value === ADD_NEW_VALUE) {
+        openInlineAdd('unit');
+      } else {
+        e.target.dataset.userTouched = '1';
+      }
+    });
+
+    document.getElementById('entryTag').addEventListener('change', (e) => {
+      if (e.target.value === ADD_NEW_VALUE) {
+        openInlineAdd('tag');
+      }
+    });
+
+    // --- Quick Add Submit ---
+    document.getElementById('quickAddForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('entryType').value;
+      const value = parseFloat(document.getElementById('entryValue').value);
+      const unit = document.getElementById('entryUnit').value;
+      const tag = document.getElementById('entryTag').value;
+
+      if (type === ADD_NEW_VALUE || unit === ADD_NEW_VALUE || tag === ADD_NEW_VALUE) {
+        showToast('Please finish adding your custom option first');
+        return;
+      }
+      if (isNaN(value) || value < 0) {
+        showToast('Please enter a valid number');
+        return;
+      }
+
+      // Remember unit preference for this type
+      options.typeDefaultUnit[type] = unit;
+      saveOptions();
+
+      entries.unshift({
+        id: cryptoId(),
+        type,
+        value,
+        unit,
+        tag,
+        timestamp: new Date().toISOString()
+      });
+      saveEntries();
+
+      document.getElementById('entryValue').value = '';
+      // Automatically switch Dimension filter to the newly logged type so the user sees it immediately
+      document.getElementById('filterType').value = type;
+      renderAll();
+      showToast(`Logged ${type}: ${value} ${unit}`);
+    });
+
+    // --- Filtering & Smart Unit Math ---
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function getFilteredEntries() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const dateFilter = document.getElementById('filterDate').value;
+      const typeFilter = document.getElementById('filterType').value;
+      const tagFilter = document.getElementById('filterTag').value;
+
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+      return entries
+        .filter(item => {
+          if (item.type !== typeFilter) return false;
+          if (tagFilter !== '__ALL__' && item.tag !== tagFilter) return false;
+
+          const itemTime = new Date(item.timestamp).getTime();
+          if (dateFilter === 'today' && itemTime < startOfToday) return false;
+          if (dateFilter === '7d' && itemTime < now.getTime() - 7 * 86400000) return false;
+          if (dateFilter === '30d' && itemTime < now.getTime() - 30 * 86400000) return false;
+
+          if (query) {
+            const haystack = `${item.type} ${item.value} ${item.unit} ${item.tag} ${formatDate(item.timestamp)}`.toLowerCase();
+            if (!haystack.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    }
+
+    function isDistanceUnit(u) {
+      const lower = u.toLowerCase();
+      return lower === 'km' || lower === 'metres' || lower === 'meters' || lower === 'm';
+    }
+
+    function toMetres(val, unit) {
+      return unit.toLowerCase() === 'km' ? val * 1000 : val;
+    }
+
+    function formatDistance(metres) {
+      if (metres >= 1000) {
+        const km = metres / 1000;
+        return `${Number(km.toFixed(2))} km`;
+      }
+      return `${Math.round(metres)} m`;
+    }
+
+    function renderStats(filtered) {
+      const statLabel = document.getElementById('statLabel');
+      const statValue = document.getElementById('statValue');
+      const statNote = document.getElementById('statNote');
+      const hint = document.getElementById('statsHint');
+      const activeBadge = document.getElementById('activeDimensionBadge');
+      const activeUnitNote = document.getElementById('activeUnitNote');
+
+      const chosenType = document.getElementById('filterType').value;
+      const dimension = document.getElementById('filterDimension').value; // 'avg' | 'sum' | 'max' | 'min'
+
+      const meta = {
+        avg: { label: 'Average', color: 'text-slate-900 dark:text-white' },
+        sum: { label: 'Sum', color: 'text-indigo-600 dark:text-indigo-400' },
+        max: { label: 'Maximum', color: 'text-blue-600 dark:text-blue-400' },
+        min: { label: 'Minimum', color: 'text-emerald-600 dark:text-emerald-400' }
+      }[dimension] || { label: 'Average', color: 'text-slate-900 dark:text-white' };
+
+      activeBadge.textContent = `${chosenType || '--'} · ${meta.label}`;
+      activeUnitNote.textContent = '';
+      statLabel.textContent = meta.label;
+      statValue.className = `mt-2 text-3xl sm:text-4xl font-bold ${meta.color}`;
+      statNote.textContent = '';
+      hint.classList.add('hidden');
+
+      if (!filtered.length) {
+        statValue.textContent = '--';
+        return;
+      }
+
+      const allDistance = filtered.every(e => isDistanceUnit(e.unit));
+      if (allDistance) {
+        const valsM = filtered.map(e => toMetres(Number(e.value), e.unit));
+        const sumM = valsM.reduce((a, b) => a + b, 0);
+        const avgM = sumM / valsM.length;
+        const maxM = Math.max(...valsM);
+        const minM = Math.min(...valsM);
+        const normalized = filtered.some(e => e.unit.toLowerCase() === 'km') &&
+                           filtered.some(e => e.unit.toLowerCase() !== 'km');
+
+        const picked = { sum: sumM, avg: avgM, max: maxM, min: minM }[dimension];
+        statValue.textContent = formatDistance(picked);
+
+        if (normalized) {
+          activeUnitNote.textContent = 'km & metres normalized';
+          statNote.textContent = 'Normalized across km & metres';
+        }
+      } else {
+        const vals = filtered.map(e => Number(e.value));
+        const sum = vals.reduce((a, b) => a + b, 0);
+        const avg = sum / vals.length;
+        const max = Math.max(...vals);
+        const min = Math.min(...vals);
+        const u = filtered[0].unit;
+
+        const picked = { sum, avg, max, min }[dimension];
+        statValue.textContent = `${Number(picked.toFixed(1))} ${u}`;
+      }
+    }
+
+    function getTagBadgeClass(tag) {
+      const map = {
+        Morning: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        Evening: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300',
+        Night: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
+        Resting: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        Gym: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
+      };
+      return map[tag] || 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
+    }
+
+    function renderTable(filtered) {
+      const tbody = document.getElementById('logTableBody');
+      const countEl = document.getElementById('entriesCount');
+      const emptyState = document.getElementById('emptyState');
+      const tableDimLabel = document.getElementById('tableDimensionLabel');
+
+      tableDimLabel.textContent = document.getElementById('filterType').value || '--';
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'} found`;
+      tbody.innerHTML = '';
+
+      if (!filtered.length) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      filtered.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors';
+        tr.innerHTML = `
+          <td class="px-4 sm:px-5 py-3.5 font-semibold tabular-nums whitespace-nowrap">${escapeHtml(String(item.value))}</td>
+          <td class="px-4 sm:px-5 py-3.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(item.unit)}</td>
+          <td class="px-4 sm:px-5 py-3.5 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTagBadgeClass(item.tag)}">${escapeHtml(item.tag)}</span>
+          </td>
+          <td class="px-4 sm:px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(formatDate(item.timestamp))}</td>
+          <td class="px-4 sm:px-5 py-3.5 text-right whitespace-nowrap space-x-1">
+            <button data-edit="${item.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition">Edit</button>
+            <button data-del="${item.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition">Del</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Table Edit / Delete delegation
+    document.getElementById('logTableBody').addEventListener('click', (e) => {
+      const editId = e.target.getAttribute('data-edit');
+      const delId = e.target.getAttribute('data-del');
+
+      if (delId) {
+        const idx = entries.findIndex(x => x.id === delId);
+        if (idx !== -1) {
+          lastDeletedEntry = entries[idx];
+          entries.splice(idx, 1);
+          saveEntries();
+          renderAll();
+          showToast('Entry deleted', true);
+        }
+      }
+
+      if (editId) {
+        const item = entries.find(x => x.id === editId);
+        if (item) openEditModal(item);
+      }
+    });
+
+    // --- Edit Modal ---
+    const editModal = document.getElementById('editModal');
+
+    function toDatetimeLocal(iso) {
+      const d = new Date(iso);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function openEditModal(item) {
+      document.getElementById('editId').value = item.id;
+      fillSelect(document.getElementById('editType'), options.types, { selected: item.type });
+      fillSelect(document.getElementById('editUnit'), options.units, { selected: item.unit });
+      fillSelect(document.getElementById('editTag'), options.tags, { selected: item.tag });
+      document.getElementById('editValue').value = item.value;
+      document.getElementById('editTimestamp').value = toDatetimeLocal(item.timestamp);
+
+      editModal.classList.remove('hidden');
+      editModal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      editModal.classList.add('hidden');
+      editModal.classList.remove('flex');
+    }
+
+    document.getElementById('closeEditBtn').addEventListener('click', closeEditModal);
+    document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
+
+    document.getElementById('editForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const item = entries.find(x => x.id === id);
+      if (!item) return;
+
+      item.type = document.getElementById('editType').value;
+      item.value = parseFloat(document.getElementById('editValue').value);
+      item.unit = document.getElementById('editUnit').value;
+      item.tag = document.getElementById('editTag').value;
+      item.timestamp = new Date(document.getElementById('editTimestamp').value).toISOString();
+
+      saveEntries();
+      closeEditModal();
+      renderAll();
+      showToast('Entry updated');
+    });
+
+    // --- Manage Options Modal ---
+    const manageModal = document.getElementById('manageModal');
+
+    function renderManageLists() {
+      const mapping = [
+        { key: 'types', el: document.getElementById('manageTypesList') },
+        { key: 'units', el: document.getElementById('manageUnitsList') },
+        { key: 'tags', el: document.getElementById('manageTagsList') }
+      ];
+
+      mapping.forEach(({ key, el }) => {
+        el.innerHTML = '';
+        options[key].forEach(item => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs';
+          const canDelete = options[key].length > 1;
+          li.innerHTML = `
+            <span class="truncate font-medium">${escapeHtml(item)}</span>
+            <button data-manage-del="${key}" data-val="${escapeHtml(item)}" type="button" ${canDelete ? '' : 'disabled'}
+              class="ml-2 text-slate-400 hover:text-rose-600 disabled:opacity-30 disabled:cursor-not-allowed transition" title="Remove">
+              &times;
+            </button>
+          `;
+          el.appendChild(li);
+        });
+      });
+    }
+
+    function openManageModal() {
+      renderManageLists();
+      manageModal.classList.remove('hidden');
+      manageModal.classList.add('flex');
+    }
+
+    function closeManageModal() {
+      manageModal.classList.add('hidden');
+      manageModal.classList.remove('flex');
+    }
+
+    document.getElementById('openManageBtn').addEventListener('click', openManageModal);
+    document.getElementById('closeManageBtn').addEventListener('click', closeManageModal);
+    document.getElementById('doneManageBtn').addEventListener('click', closeManageModal);
+
+    manageModal.addEventListener('click', (e) => {
+      if (e.target === manageModal) closeManageModal();
+
+      const addKey = e.target.getAttribute('data-manage-add');
+      if (addKey) {
+        const inputMap = { types: 'newManageType', units: 'newManageUnit', tags: 'newManageTag' };
+        const input = document.getElementById(inputMap[addKey]);
+        const val = input.value.trim();
+        if (!val) return;
+        if (!options[addKey].includes(val)) {
+          options[addKey].push(val);
+          saveOptions();
+          renderDropdowns();
+          renderManageLists();
+          showToast(`Added "${val}"`);
+        }
+        input.value = '';
+      }
+
+      const delKey = e.target.getAttribute('data-manage-del');
+      if (delKey) {
+        const val = e.target.getAttribute('data-val');
+        if (options[delKey].length <= 1) return;
+        options[delKey] = options[delKey].filter(x => x !== val);
+        saveOptions();
+        renderDropdowns();
+        renderManageLists();
+        showToast(`Removed "${val}"`);
+      }
+    });
+
+    // --- Search & Filter Events ---
+    ['searchInput', 'filterDate', 'filterType', 'filterTag', 'filterDimension'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderAll);
+      document.getElementById(id).addEventListener('change', renderAll);
+    });
+
+    function renderAll() {
+      const filtered = getFilteredEntries();
+      renderStats(filtered);
+      renderTable(filtered);
+    }
+
+    // --- Init ---
+    initTheme();
+    renderDropdowns();
+    renderAll();
+  </script>
+</body>
+</html>
